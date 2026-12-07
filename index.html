@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASAS Ganjil Informatika XI-4</title>
+<style>
+:root{--bg:#f6f7fb;--c:#fff;--t:#1d2433;--m:#667;--p:#2457c5;--b:#d9deea;--ok:#13795b}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b202b;--t:#e8ebf3;--m:#99a;--p:#7aa2ff;--b:#333b4d;--ok:#4cd2a4}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.w{max-width:760px;margin:auto;padding:14px}.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:12px}
+h1{font-size:1.2rem;margin:0 0 4px}input,select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font-size:1rem}
+button{background:var(--p);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:1rem;cursor:pointer}button.g{background:var(--b);color:var(--t)}
+label.o{display:block;padding:8px 10px;border:1px solid var(--b);border-radius:8px;margin:6px 0;cursor:pointer}label.o:has(input:checked){border-color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent)}
+label.o input{margin-right:8px}.bar{position:sticky;top:0;background:var(--c);border-bottom:1px solid var(--b);padding:8px 14px;display:flex;justify-content:space-between;z-index:5;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border:1px solid var(--b);padding:4px}.sc{font-size:3rem;font-weight:700;color:var(--ok)}.m{color:var(--m);font-size:.9rem}.x{display:none}
+</style></head><body>
+<div id="s0" class="w"><div class="card"><h1>ASAS Ganjil Informatika Kelas XI-4</h1><div class="m">SMA Negeri 1 Punggur · TP 2026/2027 · 40 soal pilihan ganda · 90 menit</div></div>
+<div class="card"><label>Nama lengkap<input id="nm"></label><label>Kelas<select id="kl"><option selected>XI-4</option></select></label><label>No. absen / NIS<input id="ab"></label>
+<p class="m">Waktu berjalan otomatis 90 menit. Ketika waktu habis, jawaban dikumpulkan otomatis. Kuis hanya dapat dikerjakan satu kali.</p><div id="er" class="m" style="color:#d33"></div><button onclick="mulai()">Mulai Mengerjakan</button></div></div>
+<div id="s1" class="x"><div class="bar"><span id="pg">0/40 terjawab</span><span id="tm">90:00</span></div><div class="w" id="qs"></div>
+<div class="w"><div class="card"><div id="cf" class="m"></div><button onclick="konf()">Kumpulkan</button> <button id="yb" class="x" onclick="kirim(false)">Ya, kumpulkan sekarang</button></div></div></div>
+<div id="s2" class="w x"><div class="card" style="text-align:center"><div class="m">Nilai kamu</div><div class="sc" id="nil"></div><div id="rs"></div><div class="m" id="st"></div></div></div>
+<script>
+const URL_GAS="";/* tempel URL Web App Google Apps Script di sini */
+const KEY="CADBECADBEAAEBDCAEBDCAEBDCAEBDCAEBDCAEBD";
+const T="<table><tr><th>No</th><th>Nama</th><th>Gaji Pokok</th><th>Tunjangan</th><th>Bonus</th><th>Potongan</th><th>Total Gaji</th></tr><tr><td>1</td><td>Budi</td><td>4.000.000</td><td>750.000</td><td>500.000</td><td>300.000</td><td></td></tr><tr><td>2</td><td>Sari</td><td>3.500.000</td><td>600.000</td><td>400.000</td><td>200.000</td><td></td></tr></table><p class='m'>Data soal 1–5, 7, dan 9 (Lembar Kerja Excel, baris 1 adalah judul kolom).</p>";
+const Q=[
+["Bu Sari ingin mengetahui jumlah penghasilan Sari sebelum dipotong. Jika rumus yang diketik di sel G3 adalah =SUM(C3:E3), berapa angka yang muncul?",["4.000.000","4.100.000","4.500.000","4.900.000","5.250.000"]],
+["Gaji bersih Budi adalah penghasilan (gaji pokok + tunjangan + bonus) dikurangi potongan. Jika rumus =SUM(C2:E2)-F2 diketik di sel G2, berapa hasilnya?",["4.950.000","5.250.000","5.550.000","4.500.000","4.650.000"]],
+["Seorang staf keuangan menulis =SUM(C2:F2) untuk menghitung gaji bersih Budi. Apa akibat dari kesalahan tersebut?",["Hasilnya tetap sama dengan gaji bersih yang benar","Hasilnya menjadi nol","Hasilnya terlalu rendah karena potongan tidak dihitung","Hasilnya terlalu tinggi karena potongan ikut dijumlahkan, bukan dikurangkan","Excel menampilkan pesan kesalahan #VALUE!"]],
+["Operator mengetik tunjangan Sari di sel D3 sebagai teks (rata kiri, bukan angka). Saat rumus =SUM(C3:E3) dijalankan, apa yang dilakukan fungsi SUM terhadap sel D3?",["Menampilkan pesan kesalahan #VALUE!","Mengabaikan sel D3 sehingga tidak ikut dijumlahkan","Mengubah teks tersebut menjadi angka secara otomatis","Menghapus isi sel D3","Mengalikan isi sel D3 dengan 1"]],
+["Budi lembur 10 jam dengan upah Rp20.000 per jam. Jika rumus =SUM(C2,10*20000) diketik, berapa hasilnya?",["4.000.000","4.010.000","4.100.000","5.000.000","4.200.000"]],
+["Seorang siswa mengetik rumus =SUM(C2:G2) di sel G2, padahal sel G2 adalah tempat total gaji. Excel menampilkan peringatan kesalahan. Kesalahan jenis apa yang terjadi?",["#DIV/0!","#NAME?","Referensi melingkar (circular reference)","#REF!","#VALUE!"]],
+["Perusahaan hanya ingin menghitung gaji pokok dan bonus Budi, tanpa tunjangan. Berapa hasil rumus =SUM(C2,E2)?",["4.500.000","4.750.000","5.250.000","4.000.000","500.000"]],
+["Gaji pokok lima karyawan di sel C2 sampai C6 adalah 3.000.000, 3.500.000, 4.000.000, 4.500.000, dan 5.000.000. Berapa hasil rumus =SUM(C2:C6) untuk total pengeluaran gaji pokok perusahaan?",["15.000.000","17.500.000","19.000.000","20.000.000","25.000.000"]],
+["Gaji pokok Budi (4.000.000) akan naik 10%. Jika rumus =SUM(C2,C2*10%) diketik, berapa gaji pokok barunya?",["4.040.000","4.400.000","4.100.000","4.000.000","5.000.000"]],
+["Untuk menghitung total gaji 100 karyawan di sel C2 sampai C101, ada dua cara: mengetik =C2+C3+C4+...+C101 atau menggunakan rumus berbentuk =...(C2:C101). Fungsi apa yang paling efisien dan minim risiko salah ketik?",["COUNT","AVERAGE","MAX","IF","SUM"]],
+["Strategi yang memilih opsi terbaik pada setiap langkah tanpa mempertimbangkan dampaknya ke langkah berikutnya disebut strategi ....",["greedy","backtracking","brute force","divide and conquer","dynamic programming"]],
+["Menghitung bilangan Fibonacci ke-40 secara rekursif sangat lambat karena submasalah yang sama dihitung berulang kali. Teknik menyimpan hasil perhitungan agar tidak dihitung ulang disebut ....",["memoisasi","rekursi","iterasi","kompresi","enkripsi"]],
+["Notasi yang digunakan untuk menyatakan pertumbuhan waktu eksekusi algoritma terhadap ukuran masukan adalah notasi ....",["Boolean","ASCII","Heksadesimal","Pseudokode","Big-O"]],
+["Sebuah algoritma sangat cepat tetapi membutuhkan memori 8 GB, padahal perangkat IoT target hanya memiliki memori 64 MB. Kriteria yang harus diprioritaskan adalah kompleksitas ....",["waktu","ruang","siklomatik","logika","kognitif"]],
+["Untuk data yang hampir terurut, algoritma pengurutan sederhana yang kinerjanya mendekati linear adalah ... sort.",["merge","quick","heap","insertion","selection"]],
+["Pada pencarian linear terhadap 1.000 data, berapa banyak perbandingan yang dibutuhkan pada kasus terburuk?",["1","10","1.000","500","1.000.000"]],
+["Dua program menghasilkan keluaran yang sama. Program P berkompleksitas O(n²) dan program Q berkompleksitas O(n log n). Untuk n = 1.000.000, program yang lebih efisien adalah program ....",["Q","P","P dan Q sama efisien","tidak dapat ditentukan karena keluarannya sama","bergantung pada bahasa pemrogramannya"]],
+["Untuk masalah yang solusi optimalnya sangat lambat dicari, pendekatan yang menghasilkan solusi cukup baik dengan cepat, meski tidak selalu optimal, disebut pendekatan ....",["optimal","deterministik","eksak","brute force","heuristik"]],
+["Data besar dicirikan oleh Volume, Velocity, dan satu karakteristik lain yang merujuk pada keragaman bentuk data (teks, gambar, video). Karakteristik itu adalah ....",["Validity","Variety","Variance","Visibility","Vulnerability"]],
+["Untuk menyimpan struktur folder dan subfolder pada sistem berkas, struktur data yang paling sesuai adalah ....",["array","stack","queue","tree","set"]],
+["Untuk memodelkan hubungan pertemanan antar pengguna media sosial, struktur data yang paling sesuai adalah ....",["array","stack","graf","queue","tree"]],
+["Fitur undo pada aplikasi pengolah kata membatalkan tindakan terakhir terlebih dahulu. Struktur data dengan prinsip LIFO ini adalah ....",["stack","queue","tree","graf","array"]],
+["Antrean dokumen pada printer bersama harus dilayani sesuai urutan kedatangan (FIFO). Struktur data yang tepat adalah ....",["stack","tree","graf","record","queue"]],
+["Aplikasi login harus menemukan data pengguna berdasarkan username dalam waktu rata-rata konstan O(1) dari jutaan akun. Struktur data yang tepat adalah ....",["linked list","tabel hash","stack","queue","tree"]],
+["Sebelum dianalisis, data survei yang berisi duplikat dan nilai tidak valid perlu dibersihkan. Proses ini disebut data ....",["mining","backup","encoding","cleaning","entry"]],
+["Agar pengolahan data berukuran sangat besar lebih cepat, pekerjaan dibagi ke banyak prosesor atau komputer yang bekerja bersamaan. Pendekatan ini disebut pemrosesan ....",["serial","sekuensial","paralel","interaktif","tunggal"]],
+["Semua komputer di laboratorium terhubung ke satu switch. Jika switch mati, seluruh jaringan terhenti. Topologi ini adalah topologi ....",["star","bus","ring","mesh","tree"]],
+["Pada jaringan yang setiap komputernya dapat berperan sebagai penyedia sekaligus pengguna layanan tanpa server khusus, model jaringannya disebut ....",["client-server","terpusat","hierarki","domain","P2P"]],
+["Pada model OSI, lapisan yang bertanggung jawab atas pengalamatan logis (IP) dan penentuan jalur (routing) adalah lapisan ....",["Physical","Network","Data Link","Transport","Session"]],
+["Pengiriman berkas tugas membutuhkan jaminan bahwa semua data tiba utuh melalui konfirmasi penerimaan. Protokol yang tepat adalah ....",["UDP","ICMP","DNS","TCP","DHCP"]],
+["Siaran langsung (live streaming) lebih mengutamakan kecepatan dan dapat menoleransi kehilangan sebagian paket. Protokol yang lebih sesuai adalah ....",["TCP","HTTP","UDP","FTP","SMTP"]],
+["Saat dikirim melalui jaringan, berkas berukuran besar dipecah menjadi potongan-potongan kecil yang disebut ....",["paket","header","sektor","blok","sesi"]],
+["Alamat yang dipakai untuk mengenali perangkat pada jaringan di lapisan network dan dapat berubah ketika perangkat berpindah jaringan adalah alamat ....",["MAC","port","URL","SSID","IP"]],
+["Siswa memakai Google Docs lewat peramban tanpa menginstal aplikasi apa pun. Model layanan cloud ini adalah ....",["IaaS","SaaS","PaaS","DaaS","On-premise"]],
+["Sekolah ingin menyewa server virtual dan mengatur sendiri sistem operasi serta aplikasinya. Model layanan cloud yang tepat adalah ....",["SaaS","PaaS","DaaS","IaaS","BaaS"]],
+["Developer ingin menjalankan aplikasi web tanpa mengurus perangkat keras dan sistem operasi server. Model layanan cloud yang tepat adalah ....",["SaaS","IaaS","PaaS","DaaS","BaaS"]],
+["Saat pendaftaran siswa baru, akses ke situs sekolah melonjak, lalu kembali normal setelahnya. Kemampuan cloud menambah dan mengurangi sumber daya secara otomatis sesuai beban disebut ....",["skalabilitas","redundansi","enkripsi","virtualisasi","latensi"]],
+["Komputer terhubung ke Wi-Fi dan perintah ping ke 8.8.8.8 berhasil, tetapi ping ke nama domain gagal. Layanan yang paling mungkin bermasalah adalah ....",["DHCP","NIC","access point","switch","DNS"]],
+["Perintah yang digunakan pertama kali untuk menguji apakah dua perangkat dalam jaringan dapat saling berkomunikasi adalah ....",["tracert","ping","nslookup","netstat","ipconfig"]],
+["Perangkat atau perangkat lunak yang menyaring lalu lintas data masuk dan keluar berdasarkan aturan keamanan untuk mencegah akses tidak sah adalah ....",["router","switch","modem","firewall","repeater"]]];
+const $=i=>document.getElementById(i),L="ABCDE";let A=Array(40).fill(-1),sisa=5400,iv,done=false,id;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function sv(){try{return localStorage}catch(e){return null}}
+function mulai(){const n=$("nm").value.trim(),k=$("kl").value,a=$("ab").value.trim();
+if(!n||!k||!a){$("er").textContent="Lengkapi nama, kelas, dan nomor absen.";return}
+id=(k+"_"+a+"_"+n).toLowerCase();const s=sv();if(s&&s.getItem("asas_"+id)){$("er").textContent="Data ini sudah mengumpulkan. Nilai: "+s.getItem("asas_"+id);return}
+$("qs").innerHTML=Q.map((q,i)=>"<div class='card'>"+(i==0?T:"")+"<b>"+(i+1)+".</b> "+esc(q[0])+q[1].map((o,j)=>"<label class='o'><input type='radio' name='q"+i+"' value='"+j+"' onchange='pil("+i+","+j+")'>"+L[j]+". "+esc(o)+"</label>").join("")+"</div>").join("");
+$("s0").classList.add("x");$("s1").classList.remove("x");
+iv=setInterval(()=>{sisa--;const m=Math.floor(sisa/60),d=sisa%60;$("tm").textContent=m+":"+String(d).padStart(2,"0");if(sisa<=0)kirim(true)},1000)}
+function pil(i,j){A[i]=j;$("pg").textContent=A.filter(x=>x>=0).length+"/40 terjawab"}
+function konf(){const k=A.filter(x=>x<0).length;$("cf").textContent=k?k+" soal belum dijawab. Yakin ingin mengumpulkan?":"Semua soal sudah dijawab. Yakin ingin mengumpulkan?";$("yb").classList.remove("x")}
+async function kirim(auto){if(done)return;done=true;clearInterval(iv);
+const b=A.filter((x,i)=>x>=0&&L[x]==KEY[i]).length,nil=b*2.5;
+$("s1").classList.add("x");$("s2").classList.remove("x");$("nil").textContent=nil;
+$("rs").textContent="Benar "+b+" dari 40 soal"+(auto?" (waktu habis)":"");
+const s=sv();if(s)s.setItem("asas_"+id,nil);
+const d={nama:$("nm").value.trim(),kelas:$("kl").value,absen:$("ab").value.trim(),benar:b,nilai:nil,jawaban:A.map(x=>x<0?"-":L[x]).join(""),durasi:5400-sisa,otomatis:!!auto};
+if(!URL_GAS){$("st").textContent="Mode uji coba: URL pengumpulan belum diisi, hasil tidak terkirim ke guru.";return}
+$("st").textContent="Mengirim ke guru...";
+try{await fetch(URL_GAS,{method:"POST",mode:"no-cors",body:JSON.stringify(d)});$("st").textContent="Jawaban sudah dikirim ke guru. Simpan/screenshot nilai ini."}
+catch(e){$("st").textContent="Gagal terkirim. Periksa koneksi, lalu screenshot halaman ini dan kirim ke guru."}}
+</script></body></html>
